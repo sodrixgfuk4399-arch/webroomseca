@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Web Room on Azure</title>
+</head>
+<body>
+    <h1>ห้องเรียน สสค4/67-A บนคลาวด์</h1>
+    <p>สวัสดีครับนักเรียนทุกคนผม ไชยบรรณชา ประกอบ 116710505048-4 </p>
+<style>
+    /* Reset เบื้องต้น */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html,body { height: 100%; font-family: Inter, "Noto Sans Thai UI", Roboto, sans-serif; background: linear-gradient(180deg, #0f172a 0%, #071133 100%); color: #0f172a; }
+
+    /* กล่องกลาง */
+    .wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(250,250,255,0.95));
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(2,6,23,0.6);
+      padding: 28px;
+      border: 1px solid rgba(15,23,42,0.06);
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .brand h1 { font-size: 20px; margin-bottom: 6px; color: #0b1220; }
+    .brand p { font-size: 13px; color: #475569; }
+
+    form { display: grid; gap: 14px; }
+    label { font-size: 13px; color: #0b1220; margin-bottom: 6px; display:block; }
+
+    .input {
+      position: relative;
+    }
+    input[type="text"],
+    input[type="email"],
+    input[type="password"] {
+      width: 100%;
+      padding: 12px 40px 12px 12px;
+      border-radius: 8px;
+      border: 1px solid #e6e9ef;
+      font-size: 14px;
+      outline: none;
+      background: #fff;
+      transition: box-shadow .15s, border-color .15s;
+    }
+    input:focus { box-shadow: 0 6px 18px rgba(2,6,23,0.06); border-color: #9aa8ff; }
+
+    .icon-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-size: 13px;
+      padding: 6px;
+      color: #334155;
+    }
+
+    .row {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .left {
+      display:flex; align-items:center; gap:8px; font-size:13px; color:#475569;
+    }
+
+    .btn {
+      display: inline-block;
+      width:100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 600;
+      font-size: 15px;
+      cursor: pointer;
+      background: linear-gradient(90deg,#4f46e5,#3b82f6);
+      color: white;
+      box-shadow: 0 8px 20px rgba(59,130,246,0.18);
+    }
+    .btn:active { transform: translateY(1px); }
+
+    .muted {
+      font-size: 13px;
+      color: #6b7280;
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    .error {
+      color: #b91c1c;
+      font-size: 13px;
+      margin-top: -8px;
+    }
+
+    .helper {
+      font-size: 13px;
+      color: #475569;
+    }
+
+    /* responsive */
+    @media (max-width:420px){
+      .card { padding: 20px; border-radius: 10px; }
+      .brand h1 { font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="card" aria-labelledby="login-heading">
+      <div class="brand">
+        <h1 id="login-heading">ยินดีต้อนรับนักศึกษาsec-Aทุกคน</h1>
+        <p>เข้าสู่ระบบเพื่อใช้งานบัญชีมหาลัยของคุณ</p>
+      </div>
+
+      <form id="loginForm" novalidate>
+        <!-- ฟิลด์อีเมล/ชื่อผู้ใช้ -->
+        <div>
+          <label for="identity">อีเมลมหาลัย หรือ ชื่อผู้ใช้</label>
+          <div class="input">
+            <input id="identity" name="identity" type="text" autocomplete="username" placeholder="@mail.rmutt.ac.th หรือ ชื่อผู้ใช้" required aria-required="true" />
+            <button type="button" class="icon-btn" aria-hidden="true" tabindex="-1">👤</button>
+          </div>
+          <div class="error" id="identityError" aria-live="polite"></div>
+        </div>
+
+        <!-- ฟิลด์รหัสผ่าน -->
+        <div>
+          <label for="password">รหัสผ่าน</label>
+          <div class="input">
+            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="รหัสผ่านของคุณ" required aria-required="true" minlength="6" />
+            <button type="button" class="icon-btn" id="togglePw" aria-label="แสดงรหัสผ่าน">👁️</button>
+          </div>
+          <div class="error" id="passwordError" aria-live="polite"></div>
+        </div>
+
+        <!-- แถวตัวเลือก -->
+        <div class="row">
+          <label class="left">
+            <input id="remember" name="remember" type="checkbox" />
+            <span>จดจำฉัน</span>
+          </label>
+          <a href="#" class="helper" id="forgotLink">ลืมรหัสผ่าน?</a>
+        </div>
+
+        <!-- ปุ่มส่ง -->
+        <div>
+          <button type="submit" class="btn" id="submitBtn">เข้าสู่ระบบ</button>
+        </div>
+
+        <p class="muted">ยังไม่มีบัญชี? <a href="#" class="helper">สมัครใช้งาน</a></p>
+      </form>
+    </section>
+  </div>
+
+  <script>
+    // การจัดการแสดง/ซ่อนรหัสผ่าน
+    const pwInput = document.getElementById('password');
+    const togglePw = document.getElementById('togglePw');
+    togglePw.addEventListener('click', () => {
+      const isHidden = pwInput.type === 'password';
+      pwInput.type = isHidden ? 'text' : 'password';
+      togglePw.textContent = isHidden ? '🙈' : '👁️';
+      togglePw.setAttribute('aria-pressed', String(isHidden));
+      togglePw.setAttribute('aria-label', isHidden ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน');
+    });
+
+    // ฟังก์ชันตรวจสอบรูปแบบอีเมลคร่าวๆ
+    function looksLikeEmail(s) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+    }
+
+    // การตรวจสอบก่อนส่ง
+    const form = document.getElementById('loginForm');
+    const idErr = document.getElementById('identityError');
+    const pwErr = document.getElementById('passwordError');
+    const submitBtn = document.getElementById('submitBtn');
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      idErr.textContent = '';
+      pwErr.textContent = '';
+
+      const identity = form.identity.value.trim();
+      const password = form.password.value;
+
+      let valid = true;
+
+      if (!identity) {
+        idErr.textContent = 'กรุณากรอกอีเมลหรือชื่อผู้ใช้';
+        valid = false;
+      } else {
+        // ถ้าเป็นอีเมล ตรวจรูปแบบคร่าวๆ
+        if (identity.includes('@') && !looksLikeEmail(identity)) {
+          idErr.textContent = 'รูปแบบอีเมลไม่ถูกต้อง';
+          valid = false;
+        }
+      }
+
+      if (!password) {
+        pwErr.textContent = 'กรุณากรอกรหัสผ่าน';
+        valid = false;
+      } else if (password.length < 6) {
+        pwErr.textContent = 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร';
+        valid = false;
+      }
+
+      if (!valid) return;
+
+      // ปิดการกดปุ่มสองครั้งขณะประมวลผล
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'กำลังเข้าสู่ระบบ.';
+
+      // ตัวอย่าง: จำลองการเรียก API ด้วย setTimeout
+      // ในการใช้งานจริงให้แทนที่ด้วย fetch() เรียก backend ของคุณ
+      setTimeout(() => {
+        // ตัวอย่างการตอบกลับจำลอง
+        const demoSuccess = true; // สลับเป็น false เพื่อทดสอบกรณีล้มเหลว
+
+        if (demoSuccess) {
+          // ถ้าสำเร็จ ให้ไปหน้าอื่น ตัวอย่าง:
+          alert('ล็อกอินสำเร็จ — เข้าสู่ระบบของห้องเรียบร้อย');
+          // window.location.href = '/dashboard';
+        } else {
+          pwErr.textContent = 'อีเมล/รหัสผ่านไม่ถูกต้อง';
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'เข้าสู่ระบบ';
+        }
+      }, 900);
+    });
+  </script>
+</body>
+</html>
+
